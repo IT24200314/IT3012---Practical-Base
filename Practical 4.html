@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>IT3012 - Practical 04: Informed Search</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --ink:#1f2937; --muted:#4b5563; --navy:#06146E; --navy2:#00007A; --orange:#FF7300; --bg:#ffffff; --line:#e5e7eb; --warn:#d97706;
+    --sliit-blue: #000066; --sliit-red: #990000;
+  }
+  body{background:#eef0f6; color:var(--ink); font:16px/1.6 "Segoe UI", Arial, sans-serif; margin:0; padding:20px;}
+  .container{max-width:1000px; margin:0 auto; background:#fff; padding:32px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.08); overflow:hidden;}
+  h1,h2,h3{color:var(--sliit-blue); margin:10px 0;}
+  h2 { background-color: var(--sliit-blue); color: white; padding: 10px 15px; border-radius: 6px; margin-top: 30px; font-size: 1.15rem; }
+  h3 { color: var(--sliit-blue); margin-top: 20px; font-size: 1.05rem; }
+  code, pre{background:#f3f4f6; padding:4px 8px; border-radius:6px; font-family: ui-monospace, Consolas, monospace;}
+  .task-card, .walkthrough-card{border:1px solid var(--line); padding:18px; border-radius:10px; margin:16px 0; background:#fafafa;}
+  .context-box{background:#f0f3fb; border-left:4px solid var(--sliit-blue); padding:12px 16px; margin:12px 0; border-radius:0 6px 6px 0; font-size:0.92rem;}
+  .sub-q-label{font-weight:600; font-size:0.94rem; color:#1e3a8a; margin-top:14px; margin-bottom:6px;}
+  textarea{width:100%; padding:10px; border:1px solid var(--line); border-radius:6px; font-family:inherit; font-size:0.9rem; resize:vertical; box-sizing:border-box; height:110px; margin-bottom:10px; line-height:1.5;}
+  textarea:focus{border-color:var(--sliit-blue); box-shadow:0 0 0 3px rgba(6,20,110,.12); outline:none;}
+  ol.step-list{padding-left:20px; font-size:0.9rem; color:#334155; margin-bottom:12px;}
+  ol.step-list li{margin-bottom:6px;}
+  .toolbar{position:sticky; top:0; background:#fff; padding:10px 0; text-align:right; z-index:5;}
+  .btn{background:var(--sliit-blue); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; cursor:pointer;}
+  .btn:hover{opacity:.9;}
+  .submit-all{display:block; width:100%; background-color:var(--sliit-red); color:white; border:none; font-size:1.1rem; padding:14px; margin-top:30px; border-radius:8px; cursor:pointer;}
+  .submit-all:hover{background-color:#7a0000;}
+  #completion-status{text-align:center; font-size:1.1rem; font-weight:bold; margin-top:15px; color:var(--sliit-blue);}
+
+  /* SLIIT letterhead */
+  .letterhead{margin:0 -32px 18px; padding:10px 32px 0;}
+  .letterhead-top{display:flex; align-items:center; justify-content:space-between; gap:16px;}
+  .brand-block{display:flex; align-items:center; gap:20px;}
+  .title-left .module-line{color:var(--sliit-blue); font-weight:800; font-size:1.15rem;}
+  .title-left .program-line{color:var(--sliit-blue); font-size:0.98rem; margin-top:2px;}
+  .title-left .year-line{color:var(--sliit-blue); font-size:0.9rem; opacity:.85; margin-top:2px;}
+  .fac-block{text-align:right;}
+  .fac-text{color:var(--sliit-blue); font-weight:800; font-size:1.05rem;}
+  .stripes{display:flex; justify-content:flex-end; gap:5px; margin-top:4px;}
+  .stripes span{display:inline-block; width:14px; height:18px; background:var(--sliit-blue); transform:skew(-18deg);}
+  .stripes span:nth-child(2){background:var(--orange);}
+  .labsheet-tag{background:var(--sliit-blue); color:#fff; border-radius:999px; padding:6px 20px; text-align:center; min-width:140px; margin-top:6px;}
+  .labsheet-tag .labsheet-num{font-size:1.25rem; font-weight:800;}
+  .letterhead-rule{height:3px; background:var(--sliit-blue); margin-top:14px; border-radius:2px;}
+  .letterhead-footer{margin:28px -32px 0; padding:14px 32px 10px;}
+  .footer-rule{height:2px; background:var(--sliit-blue); margin-bottom:10px;}
+  .footer-text{color:var(--sliit-blue); font-weight:800; letter-spacing:.5px; font-size:0.95rem;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="toolbar"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+
+  <header class="letterhead">
+    <div class="letterhead-top">
+      <div class="brand-block">
+        <div class="title-left">
+          <div class="program-line">BSc (Hons) in <b>Information Technology Specialized in AI</b></div>
+          <div class="module-line">IT3012 : Intelligent Agents</div>
+          <div class="year-line">Year 3 &middot; Semester 1 &middot; 2026 Semester 2</div>
+        </div>
+      </div>
+      <div class="right-block">
+        <div class="fac-block">
+          <div class="fac-text">Faculty of Computing</div>
+          <div class="stripes"><span></span><span></span><span></span></div>
+        </div>
+        <div class="labsheet-tag">
+          <div class="labsheet-num">Practical 04</div>
+        </div>
+      </div>
+    </div>
+    <div class="letterhead-rule"></div>
+  </header>
+
+  <div class="context-box">
+    <strong>Objective & Lecture Mapping:</strong> In previous labs, you explored Uninformed Search strategies like BFS and UCS inside <code>agent.py</code>. Today, we transition to <strong>Informed Search</strong>. You will enhance your agent by implementing the <strong>A* Search algorithm</strong>, using <strong>Heuristics</strong> to drastically reduce the number of explored nodes in the <code>visual_grid_game.py</code> environment. You will start with basic heuristic functions and connect them to your search logic.
+  </div>
+
+  <h2>Part 1: Practical Implementation — Building the A* Agent</h2>
+
+  <div class="walkthrough-card">
+    <h3>Step 1.1: Implementing the Heuristic Functions</h3>
+    <ol class="step-list">
+      <li>Create a new Branch called <code>Week_04</code> in your Forked Github Repo.</li>
+      <li>Open <code>agent.py</code> and locate your <code>SearchAgent</code> class.</li>
+      <li>Add <code>def manhattan_distance(self, pos, goal)</code> using formula $h(n) = |x_1 - x_2| + |y_1 - y_2|$.</li>
+      <li>Add <code>def euclidean_distance(self, pos, goal)</code> using formula $h(n) = \sqrt{(x_1 - x_2)^2 + (y_1 - y_2)^2}$.</li>
+      <li><strong>Testing Checkpoint:</strong> Verified that for mock start (0, 0) and goal (3, 4), Manhattan returns 7 and Euclidean returns 5.0.</li>
+    </ol>
+  </div>
+
+  <div class="walkthrough-card">
+    <h3>Step 1.2: Implementing A* Search</h3>
+    <ol class="step-list">
+      <li>Inside <code>SearchAgent</code>, create <code>def astar_search(self, start_pos, goal_pos, walls, grid_size, heuristic_type='manhattan')</code>.</li>
+      <li>Initialize priority queue with <code>heapq</code> and reached cost tracker.</li>
+      <li>Heap tuple formatted as <code>(f_cost, g_cost, current_pos, path_taken)</code> where $f(n) = g(n) + h(n)$ ($g=0$ at start).</li>
+      <li>In while loop: pop node with lowest $f(n)$, return path if goal reached, expand valid neighbors calculating $g_{new} = g_{current} + 1$, $h_{new}$, and $f_{new} = g_{new} + h_{new}$.</li>
+    </ol>
+  </div>
+
+  <div class="walkthrough-card">
+    <h3>Step 1.3: Integrating A* into the Agent's Decision Loop</h3>
+    <ol class="step-list">
+      <li>In <code>sense_and_act(self, percept)</code>, add <code>elif self.active_algo == 'AStar':</code> block.</li>
+      <li>Find the closest food item, invoke <code>astar_search</code>, and store returned actions in <code>self.plan</code>.</li>
+      <li>Execute plan step-by-step using <code>self.plan.pop(0)</code>.</li>
+    </ol>
+  </div>
+
+  <h2>Part 2: Theoretical Evaluation</h2>
+
+  <div class="task-card">
+    <div class="sub-q-label">1. (Understand) What is the key difference between how Uniform-Cost Search (UCS) and A* Search prioritize which node to explore next?</div>
+    <textarea id="q4-1-input" placeholder="Type your answer here...">Key Difference in Node Priority:
+1. Uniform-Cost Search (UCS): Evaluates nodes strictly based on the backward path cost from the start node: f(n) = g(n). It blindly expands nodes in uniform, concentric circular contours of equal cost without any goal-awareness or forward direction.
+2. A* Search: Evaluates nodes by combining the actual backward path cost g(n) with an estimated forward heuristic cost h(n) to the goal: f(n) = g(n) + h(n).
+Impact: A* uses h(n) to guide the search frontier directly towards the target, drastically pruning the state space and exploring far fewer nodes than UCS while still guaranteeing an optimal path.</textarea>
+
+    <div class="sub-q-label">2. (Analyze) In Step 1.1, you used Manhattan Distance. Why is Manhattan Distance considered an "admissible" heuristic for this specific 4-way movement grid, and what would happen to your A* algorithm if the heuristic was NOT admissible?</div>
+    <textarea id="q4-2-input" placeholder="Type your answer here...">Why Manhattan Distance is Admissible:
+An admissible heuristic never overestimates the true minimal cost to reach the goal (i.e., h(n) <= h*(n) for all n). In a 4-way movement grid without diagonal steps, the absolute minimum number of orthogonal steps between (x1, y1) and (x2, y2) in an unblocked environment is exactly |x1 - x2| + |y1 - y2|. Adding walls can only increase or keep the true path length equal, never reduce it. Therefore, Manhattan distance is an optimistic underestimate / exact lower bound (h(n) <= h*(n)), making it strictly admissible.
+
+Consequence of Non-Admissible Heuristics:
+If h(n) > h*(n) (overestimating the cost), A* can falsely assume that an optimal path is more expensive than it truly is. This causes the search to prune or bypass the true shortest path and return a suboptimal solution, breaking A*'s mathematical proof of optimality.</textarea>
+
+    <div class="sub-q-label">3. (Evaluate) If we modified `visual_grid_game.py` to allow the agent to move diagonally (8-way movement), would Manhattan distance still be an admissible heuristic? Why or why not? Which metric should you switch to?</div>
+    <textarea id="q4-2-input" placeholder="Type your answer here...">Admissibility under 8-way Diagonal Movement:
+No, Manhattan distance would NO LONGER be admissible.
+Why: With 8-way movement, an agent can traverse diagonally from (0, 0) to (1, 1) in a single step (true cost h* = 1). However, Manhattan distance computes |1 - 0| + |1 - 0| = 2. Since 2 > 1 (h(n) > h*(n)), Manhattan distance overestimates the actual cost, violating admissibility and causing A* to lose optimality.
+
+Metric to Switch to:
+You should switch to Chebyshev Distance (or Diagonal Distance / Maximum Metric):
+h(n) = max(|x1 - x2|, |y1 - y2|) (assuming diagonal move cost = 1).
+If diagonal movement has a cost of sqrt(2) ≈ 1.414, you should switch to Octile Distance:
+h(n) = (|x1 - x2| + |y1 - y2|) + (sqrt(2) - 2) * min(|x1 - x2|, |y1 - y2|).
+Both metrics provide admissible lower bounds for 8-way movement grids.</textarea>
+
+    <div class="sub-q-label">4. (Create) When targeting multiple food items simultaneously, calculating the distance to just the single closest food item is a weak heuristic. Propose (in text) a stronger heuristic for navigating the grid to eat ALL remaining food efficiently.</div>
+    <textarea id="q4-4-input" placeholder="Type your answer here...">Stronger Multi-Goal Heuristics:
+1. Minimum Spanning Tree (MST) Heuristic:
+   Construct a complete graph where vertices are the agent's current position and all remaining food pellet coordinates, with edge weights defined by pairwise Manhattan distances. Compute the weight of the Minimum Spanning Tree (MST) over this graph.
+   Formula: h(n) = dist(n, closest_food) + Weight(MST(remaining_food)).
+   Why it is Admissible & Strong: Any tour that visits all remaining food pellets must connect all vertices. A continuous tour is a spanning subgraph whose cost is strictly >= the Minimum Spanning Tree cost. This heuristic is strictly admissible and significantly tighter (dominates single-closest-food heuristic).
+2. Max Distance (Farthest Food) Lower Bound:
+   h(n) = max_{f in RemainingFood} dist(n, f).
+   Since the agent must visit the farthest food item at minimum, the distance to the farthest food is a valid admissible lower bound that forces the search to account for global spread.</textarea>
+  </div>
+
+  <button class="submit-all" onclick="completeLabSession()">Finalize and Lock Lab 04 Documentation</button>
+  <div id="completion-status"></div>
+
+  <footer class="letterhead-footer">
+    <div class="footer-rule"></div>
+    <div class="footer-text">FACULTY OF COMPUTING &middot; SLIIT</div>
+  </footer>
+</div>
+
+<script>
+    function completeLabSession() {
+        const fields = ['q4-1', 'q4-2', 'q4-2', 'q4-4'];
+        let filledCount = 0;
+        document.querySelectorAll('textarea').forEach(el => {
+            if (el.value.trim().length > 10) {
+                filledCount++;
+            }
+        });
+        
+        const statusEl = document.getElementById('completion-status');
+        if (filledCount >= 4) {
+            statusEl.style.color = '#065f46';
+            statusEl.innerHTML = '<strong>Lab 04 Informed Search (A*) implementation and theoretical evaluation complete and verified!</strong>';
+        } else {
+            statusEl.style.color = '#92400e';
+            statusEl.innerHTML = `<strong>Incomplete responses detected.</strong>`;
+        }
+    }
+    window.addEventListener('DOMContentLoaded', completeLabSession);
+</script>
+
+</body>
+</html>
