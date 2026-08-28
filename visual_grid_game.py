@@ -35,43 +35,70 @@ class VisualGridHuntGame:
             if tuple(op_pos) != (0, 0) and tuple(op_pos) not in self.walls and tuple(op_pos) not in self.food_positions:
                 self.opponents.append(op_pos)
 
+        self.agent_dir = 'Up'
         self.score = 0
         self.steps = 0
         self.collision = False
 
     def get_percept(self) -> dict:
+        # Check adjacent cell in current facing direction
+        x, y = self.agent_pos
+        dx, dy = 0, 0
+        if self.agent_dir == 'Up':
+            dy = 1
+        elif self.agent_dir == 'Down':
+            dy = -1
+        elif self.agent_dir == 'Left':
+            dx = -1
+        elif self.agent_dir == 'Right':
+            dx = 1
+
+        ahead_pos = (x + dx, y + dy)
+        is_wall_ahead = (
+            ahead_pos[0] < 0 or ahead_pos[0] >= self.width or
+            ahead_pos[1] < 0 or ahead_pos[1] >= self.height or
+            ahead_pos in self.walls
+        )
+
         return {
-            'agent_pos': list(self.agent_pos),
-            'opponent_positions': [list(op) for op in self.opponents],
-            'smells_food': tuple(self.agent_pos) in self.food_positions,
-            'hit_wall': tuple(self.agent_pos) in self.walls,
-            'collision': self.collision,
+            'wall_ahead': is_wall_ahead,
+            'food_here': tuple(self.agent_pos) in self.food_positions,
             'score': self.score,
-            'remaining_food': len(self.food_positions)
+            'remaining_food': len(self.food_positions),
+            'collision': self.collision
         }
 
     def execute_action(self, action: str):
         self.steps += 1
         new_pos = list(self.agent_pos)
 
-        if action == 'Up':
-            new_pos[1] = min(self.height - 1, new_pos[1] + 1)
-        elif action == 'Down':
-            new_pos[1] = max(0, new_pos[1] - 1)
-        elif action == 'Left':
-            new_pos[0] = max(0, new_pos[0] - 1)
-        elif action == 'Right':
-            new_pos[0] = min(self.width - 1, new_pos[0] + 1)
-
-        if tuple(new_pos) in self.walls:
-            self.score -= 5
+        if action == 'Suck':
+            tuple_pos = tuple(self.agent_pos)
+            if tuple_pos in self.food_positions:
+                self.food_positions.remove(tuple_pos)
+                self.score += 20
         else:
-            self.agent_pos = new_pos
+            if action in ['Up', 'Down', 'Left', 'Right']:
+                self.agent_dir = action
 
-        tuple_pos = tuple(self.agent_pos)
-        if tuple_pos in self.food_positions:
-            self.food_positions.remove(tuple_pos)
-            self.score += 20
+            if action == 'Up':
+                new_pos[1] = min(self.height - 1, new_pos[1] + 1)
+            elif action == 'Down':
+                new_pos[1] = max(0, new_pos[1] - 1)
+            elif action == 'Left':
+                new_pos[0] = max(0, new_pos[0] - 1)
+            elif action == 'Right':
+                new_pos[0] = min(self.width - 1, new_pos[0] + 1)
+
+            if tuple(new_pos) in self.walls:
+                self.score -= 5
+            else:
+                self.agent_pos = new_pos
+
+            tuple_pos = tuple(self.agent_pos)
+            if tuple_pos in self.food_positions:
+                self.food_positions.remove(tuple_pos)
+                self.score += 20
 
         for op in self.opponents:
             move = random.choice(['Up', 'Down', 'Left', 'Right', 'Stay'])

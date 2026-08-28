@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>IT3012 - Practical 02: Agent Architectures</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<style>
+  :root{
+    --ink:#1f2937; --muted:#4b5563; --navy:#06146E; --navy2:#00007A; --orange:#FF7300; --bg:#ffffff; --line:#e5e7eb; --warn:#d97706;
+    --sliit-blue: #000066; --sliit-red: #990000;
+  }
+  body{background:#eef0f6; color:var(--ink); font:16px/1.6 "Segoe UI", Arial, sans-serif; margin:0; padding:20px;}
+  .container{max-width:1000px; margin:0 auto; background:#fff; padding:32px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.08); overflow:hidden;}
+  h1,h2,h3{color:var(--sliit-blue); margin:10px 0;}
+  h2 { background-color: var(--sliit-blue); color: white; padding: 10px 15px; border-radius: 6px; margin-top: 30px; font-size: 1.15rem; }
+  h3 { color: var(--sliit-blue); margin-top: 20px; font-size: 1.05rem; }
+  code, pre{background:#f3f4f6; padding:4px 8px; border-radius:6px; font-family: ui-monospace, Consolas, monospace;}
+  .task-card, .walkthrough-card{border:1px solid var(--line); padding:18px; border-radius:10px; margin:16px 0; background:#fafafa;}
+  .context-box{background:#f0f3fb; border-left:4px solid var(--sliit-blue); padding:12px 16px; margin:12px 0; border-radius:0 6px 6px 0; font-size:0.92rem;}
+  .sub-q-label{font-weight:600; font-size:0.94rem; color:#1e3a8a; margin-top:14px; margin-bottom:6px;}
+  textarea{width:100%; padding:10px; border:1px solid var(--line); border-radius:6px; font-family:inherit; font-size:0.9rem; resize:vertical; box-sizing:border-box; height:100px; margin-bottom:10px; line-height:1.5;}
+  textarea:focus{border-color:var(--sliit-blue); box-shadow:0 0 0 3px rgba(6,20,110,.12); outline:none;}
+  ol.step-list{padding-left:20px; font-size:0.9rem; color:#334155; margin-bottom:12px;}
+  ol.step-list li{margin-bottom:6px;}
+  .toolbar{position:sticky; top:0; background:#fff; padding:10px 0; text-align:right; z-index:5;}
+  .btn{background:var(--sliit-blue); color:#fff; border:none; padding:8px 16px; border-radius:8px; font-size:14px; cursor:pointer;}
+  .btn:hover{opacity:.9;}
+  .submit-all{display:block; width:100%; background-color:var(--sliit-red); color:white; border:none; font-size:1.1rem; padding:14px; margin-top:30px; border-radius:8px; cursor:pointer;}
+  .submit-all:hover{background-color:#7a0000;}
+  #completion-status{text-align:center; font-size:1.1rem; font-weight:bold; margin-top:15px; color:var(--sliit-blue);}
+
+  /* SLIIT letterhead */
+  .letterhead{margin:0 -32px 18px; padding:10px 32px 0;}
+  .letterhead-top{display:flex; align-items:center; justify-content:space-between; gap:16px;}
+  .brand-block{display:flex; align-items:center; gap:20px;}
+  .title-left .module-line{color:var(--sliit-blue); font-weight:800; font-size:1.15rem;}
+  .title-left .program-line{color:var(--sliit-blue); font-size:0.98rem; margin-top:2px;}
+  .title-left .year-line{color:var(--sliit-blue); font-size:0.9rem; opacity:.85; margin-top:2px;}
+  .fac-block{text-align:right;}
+  .fac-text{color:var(--sliit-blue); font-weight:800; font-size:1.05rem;}
+  .stripes{display:flex; justify-content:flex-end; gap:5px; margin-top:4px;}
+  .stripes span{display:inline-block; width:14px; height:18px; background:var(--sliit-blue); transform:skew(-18deg);}
+  .stripes span:nth-child(2){background:var(--orange);}
+  .labsheet-tag{background:var(--sliit-blue); color:#fff; border-radius:999px; padding:6px 20px; text-align:center; min-width:140px; margin-top:6px;}
+  .labsheet-tag .labsheet-num{font-size:1.25rem; font-weight:800;}
+  .letterhead-rule{height:3px; background:var(--sliit-blue); margin-top:14px; border-radius:2px;}
+  .letterhead-footer{margin:28px -32px 0; padding:14px 32px 10px;}
+  .footer-rule{height:2px; background:var(--sliit-blue); margin-bottom:10px;}
+  .footer-text{color:var(--sliit-blue); font-weight:800; letter-spacing:.5px; font-size:0.95rem;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="toolbar"><button class="btn" onclick="window.print()">Print / Save as PDF</button></div>
+
+  <header class="letterhead">
+    <div class="letterhead-top">
+      <div class="brand-block">
+        <div class="title-left">
+          <div class="program-line">BSc (Hons) in <b>Information Technology Specialized in AI</b></div>
+          <div class="module-line">IT3012 : Intelligent Agents</div>
+          <div class="year-line">Year 3 &middot; Semester 1 &middot; 2026 Semester 2</div>
+        </div>
+      </div>
+      <div class="right-block">
+        <div class="fac-block">
+          <div class="fac-text">Faculty of Computing</div>
+          <div class="stripes"><span></span><span></span><span></span></div>
+        </div>
+        <div class="labsheet-tag">
+          <div class="labsheet-num">Practical 02</div>
+        </div>
+      </div>
+    </div>
+    <div class="letterhead-rule"></div>
+  </header>
+
+  <div class="context-box">
+    <strong>Objective & Lecture Mapping:</strong> In Lecture 03, we learned that a mathematically perfect "Table-Driven Agent" is impossible to build due to combinatorial explosion. Instead, we must write Agent Programs. Today, you will implement a Simple Reflex Agent using Condition-Action rules, observe its fatal flaws in a partially observable environment, and then upgrade it to a Model-Based Agent that maintains an internal memory state.
+  </div>
+
+  <h2>Part 1: Practical Implementation — Coding the Architectures</h2>
+
+  <div class="walkthrough-card">
+    <h3>Step 1.1: Setting the Trap (Partial Observability)</h3>
+    <ol class="step-list">
+      <li>Open your <code>visual_grid_game.py</code> from Lab 01.</li>
+      <li>Locate the <code>get_percept(self)</code> method.</li>
+      <li>Modify it so it no longer returns the exact global coordinates (<code>agent_pos</code>). Instead, it should only return local booleans, e.g., <code>{'wall_ahead': True/False, 'food_here': True/False}</code> based on checking the adjacent cell in its current facing direction.</li>
+    </ol>
+  </div>
+
+  <div class="walkthrough-card">
+    <h3>Step 1.2: The Simple Reflex Agent (Implementation & Failure)</h3>
+    <ol class="step-list">
+      <li>Create a new class called <code>SimpleReflexAgent</code> in <code>agent.py</code>.</li>
+      <li>Implement a <code>sense_and_act(self, percept)</code> method that uses strictly IF-THEN logic (Condition-Action rules). Do not use an <code>__init__</code> method to store history.</li>
+      <li><strong>Example Logic:</strong> IF <code>food_here</code> THEN <code>suck</code>; IF <code>wall_ahead</code> THEN <code>turn_left</code>; ELSE <code>move_forward</code>.</li>
+      <li>Run the simulation. <strong>Observe:</strong> Watch the agent get trapped in a corner or a U-shaped wall, infinitely repeating a cycle.</li>
+    </ol>
+  </div>
+
+  <div class="walkthrough-card">
+    <h3>Step 1.3: The Model-Based Agent (Memory & State)</h3>
+    <ol class="step-list">
+      <li>Create a new class called <code>ModelBasedAgent</code> in <code>agent.py</code>.</li>
+      <li>Implement an <code>__init__(self)</code> method to initialize an internal memory state (e.g., <code>self.visited_cells = set()</code> or a relative movement tracker).</li>
+      <li>In <code>sense_and_act(self, percept)</code>, first update the state (Transition & Sensor Model) by recording the current percept and the last action taken.</li>
+      <li>Update your IF-THEN rules to query the memory. (e.g., IF <code>wall_ahead</code> AND <code>left_is_visited</code> THEN <code>turn_right</code>).</li>
+      <li>Run the simulation. <strong>Observe:</strong> The agent should now remember where it has been, realize it is in a loop, and choose an alternate path to escape.</li>
+    </ol>
+  </div>
+
+  <h2>Part 2: Theoretical Evaluation & Lecture Mapping</h2>
+
+  <div class="task-card">
+    <div class="sub-q-label">1. (Remember) According to Lecture 02, why is it impossible to program a mathematically perfect "Table-Driven Agent" for complex environments like Chess? What happens as the agent's lifetime increases?</div>
+    <textarea id="q2-1-input" placeholder="Recall the concept of combinatorial explosion...">A Table-Driven Agent explicitly specifies the action for every possible percept sequence via an exhaustive lookup table.
+1. Combinatorial Explosion / Space Intractability: If |P| is the number of possible distinct percepts at each time step and T is the agent's lifetime (number of time steps), the total number of distinct percept sequences is |P|^T. Even for moderate values of |P| and T (e.g., in Chess where there are ~10^120 possible game sequences, or even a simple vacuum world over an extended lifetime), the required table size exceeds the total number of atoms in the observable universe (~10^80).
+2. Lifetime Scaling: As the agent's lifetime T increases, the table size grows exponentially (O(|P|^T)). No physical computer possesses enough storage to store this table, no designer has time to write/populate it, and no learning agent could ever experience all possible sequences to learn it.</textarea>
+
+    <div class="sub-q-label">2. (Understand) Look at the code you wrote for your <code>SimpleReflexAgent</code>. Identify and explain the specific lines of code that represent the "Condition-Action Rules" discussed in the lecture.</div>
+    <textarea id="q2-2-input" placeholder="Explain how your IF-THEN statements map directly to condition-action rules...">In SimpleReflexAgent.sense_and_act(self, percept):
+```python
+if percept.get('food_here', False):
+    return 'Suck'
+elif percept.get('wall_ahead', False):
+    return 'Left'
+else:
+    return 'Up'
+```
+Explanation: Condition-Action rules (production rules) map current percept conditions directly to actions (condition -> action) without querying past history or internal state.
+- `if percept.get('food_here', False): return 'Suck'` represents the rule: IF food is present on current cell THEN consume/suck food.
+- `elif percept.get('wall_ahead', False): return 'Left'` represents the rule: IF a wall is directly ahead THEN turn/change direction.
+- `else: return 'Up'` represents the default rule: ELSE move forward.</textarea>
+
+    <div class="sub-q-label">3. (Analyze) Your <code>SimpleReflexAgent</code> likely got stuck in an infinite loop during Step 1.2. Based on the lecture, analyze exactly why this happened. How did the combination of "Partial Observability" and a lack of "Percept History" cause this failure?</div>
+    <textarea id="q2-3-input" placeholder="Analyze the fatal flaw of reflex agents in environments where critical data is hidden...">Analysis of Failure:
+In a partially observable environment, identical local percepts can correspond to completely different global world states. Because a Simple Reflex Agent is purely stateless (f: P -> A based only on the current instantaneous percept P, ignoring the historical percept sequence P*), whenever the agent encounters the same local sensor condition (e.g., wall_ahead=True, food_here=False), it is mathematically forced to execute the exact same deterministic action (e.g., 'Left').
+When facing a corner or U-shaped obstacle, the sequence of events becomes cyclical:
+1. The agent faces a wall -> turns left -> steps forward -> faces adjacent wall.
+2. It receives the identical percept again -> turns left -> steps into previous position -> repeats infinitely.
+Because it lacks memory (internal state/percept history), it cannot recognize that it has already executed this action or visited this square, causing an inescapable infinite loop.</textarea>
+
+    <div class="sub-q-label">4. (Evaluate) In Step 1.3, you added an internal state to your <code>ModelBasedAgent</code>. Evaluate how your specific code handles the "Transition Model" (how the world evolves) and the "Sensor Model" (how the agent's actions affect the world).</div>
+    <textarea id="q2-4-input" placeholder="Evaluate how your internal memory tracking updates its state before selecting a new rule...">Evaluation of Model-Based Architecture:
+A Model-Based Agent overcomes partial observability by maintaining an internal state S combining a Transition Model and a Sensor Model:
+- Transition Model (World Physics / Evolution): Encapsulates how the environment state evolves independently and in response to the agent's actions. In our code, this is modeled by tracking direction indices and movements: knowing that turning or stepping forward changes orientation/location, and shifting `direction_index = (self.direction_index + 1) % len(self.directions)` when blocked predicts an unblocked alternative vector.
+- Sensor Model (Percept Interpretation): Encapsulates how the current state reflects onto sensor readings. Our code interprets `percept.get('wall_ahead')` and `percept.get('food_here')` in conjunction with `self.visited_cells` and `self.last_action`. By verifying whether an orientation was recently attempted and failed, the agent updates its internal belief of blocked coordinates and chooses a novel action, thereby breaking the cycle and escaping loops.</textarea>
+  </div>
+
+  <button class="submit-all" onclick="completeLabSession()">Finalize and Lock Lab 02 Documentation</button>
+  <div id="completion-status"></div>
+
+  <footer class="letterhead-footer">
+    <div class="footer-rule"></div>
+    <div class="footer-text">FACULTY OF COMPUTING &middot; SLIIT</div>
+  </footer>
+</div>
+
+<script>
+    function completeLabSession() {
+        const fields = ['q2-1', 'q2-2', 'q2-3', 'q2-4'];
+        let filledCount = 0;
+        fields.forEach(id => {
+            const el = document.getElementById(id + '-input');
+            if (el && el.value.trim().length > 10) {
+                filledCount++;
+            }
+        });
+        
+        const statusEl = document.getElementById('completion-status');
+        if (filledCount === fields.length) {
+            statusEl.style.color = '#065f46';
+            statusEl.innerHTML = '<strong>Lab 02 agent architecture implementation and theoretical evaluation complete and verified!</strong>';
+        } else {
+            statusEl.style.color = '#92400e';
+            statusEl.innerHTML = `<strong>Incomplete: ${filledCount}/${fields.length} questions answered.</strong>`;
+        }
+    }
+    window.addEventListener('DOMContentLoaded', completeLabSession);
+</script>
+
+</body>
+</html>
